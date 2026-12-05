@@ -1,0 +1,1871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monopoly Ultimate Banking Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e8eee4;
+  --panel: #fbfaf6;
+  --ink: #1b2a21;
+  --mute: #5a6a5f;
+  --line: #cdd7c9;
+  --red: #cf2229;
+  --lcd: #10261a;
+  --lcdt: #b8f5c0;
+  --bad: #b3261e;
+  color-scheme: light dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111914;
+    --panel: #1b2620;
+    --ink: #e8efe9;
+    --mute: #9aab9e;
+    --line: #2c3a31;
+    --lcd: #06100a;
+    --lcdt: #9df0a8;
+    --bad: #ff8a80;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111914;
+  --panel: #1b2620;
+  --ink: #e8efe9;
+  --mute: #9aab9e;
+  --line: #2c3a31;
+  --lcd: #06100a;
+  --lcdt: #9df0a8;
+  --bad: #ff8a80;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.4 Barlow, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; user-select: none; }
+:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Header & Tools */
+.top {
+  background: var(--red);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+h1, h2, .nm { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; }
+h1 { margin: 0; font-size: 26px; letter-spacing: 0.5px; }
+#tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#tools button {
+  background: #ffffff26;
+  border: 1px solid #ffffff55;
+  color: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  min-height: 38px;
+}
+#tools button:active { transform: scale(0.96); }
+#tools button.active {
+  background: #ffffff;
+  color: var(--red);
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(255,255,255,0.9);
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0px rgba(255,255,255,0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+  100% { box-shadow: 0 0 0 0px rgba(255,255,255,0); }
+}
+
+main { max-width: 960px; margin: 0 auto; padding: 14px 14px 100px; }
+@media (min-width: 768px) { main { padding: 20px 20px 60px; } }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-left: 9px solid var(--c);
+  background: var(--panel);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  transition: transform 0.15s ease;
+}
+.card:active { transform: scale(0.98); }
+.card.out { opacity: .5; }
+.nm { font-size: 22px; }
+.lcd {
+  background: var(--lcd);
+  color: var(--lcdt);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: 700 24px ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.tag { font-size: 14px; color: var(--mute); }
+
+.acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
+.acts button {
+  padding: 16px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font: 700 18px 'Barlow Condensed', sans-serif;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  transition: all 0.15s ease;
+  min-height: 54px;
+}
+.acts button:active { transform: scale(0.97); background: var(--bg); }
+.acts .pri { background: var(--red); border-color: var(--red); color: #fff; }
+.acts .pri:active { background: #b31c22; }
+
+nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  gap: 6px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+@media (min-width: 768px) {
+  nav {
+    max-width: 500px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 18px 18px 0 0;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+}
+nav button {
+  flex: 1;
+  padding: 12px 6px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 12px;
+  transition: all 0.15s ease;
+}
+nav .on { color: var(--ink); background: var(--bg); box-shadow: inset 0 -3px var(--red); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 14px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  text-align: left;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  transition: transform 0.15s ease;
+}
+.row:active { transform: scale(0.99); }
+.sw { width: 12px; align-self: stretch; border-radius: 6px; background: var(--c); }
+.log { padding: 10px 4px; border-bottom: 1px solid var(--line); font-size: 15px; }
+
+/* Modal & Button Pickers */
+#ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 10;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 768px) { #ov { align-items: center; padding: 20px; } }
+.sheet {
+  background: var(--panel);
+  width: 100%;
+  max-width: 620px;
+  border-radius: 22px 22px 0 0;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+}
+@media (min-width: 768px) { .sheet { border-radius: 22px; } }
+h2 { margin: 0 0 8px; font-size: 28px; }
+
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.picker-btn {
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  color: var(--ink);
+  transition: all 0.15s ease;
+  word-break: break-word;
+}
+.picker-btn:active { transform: scale(0.96); }
+.picker-btn.sel { border-color: var(--red); background: var(--red); color: #fff; box-shadow: 0 2px 8px rgba(207,34,41,0.3); }
+
+label { display: block; font-size: 14px; font-weight: 600; color: var(--mute); margin: 14px 0 6px; }
+input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-weight: 600; font-size: 18px; }
+input[type=checkbox] { width: auto; }
+.ck { display: flex; gap: 10px; align-items: center; margin: 8px 0; padding: 10px; border-radius: 10px; background: var(--bg); color: var(--ink); font-size: 16px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.chips button { padding: 10px 16px; border-radius: 999px; border: 2px solid var(--line); background: var(--bg); font-weight: 700; font-size: 15px; }
+.chips .sel { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.foot { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.foot button { flex: 1 1 45%; padding: 15px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; font-size: 16px; min-height: 50px; }
+.foot .go { background: var(--red); border-color: var(--red); color: #fff; }
+.foot .bad { color: var(--bad); }
+
+.rt { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 12px 0; }
+.rt div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px; font-size: 12px; color: var(--mute); text-align: center; }
+.rt b { display: block; font-size: 15px; color: var(--ink); margin-top: 2px; }
+.rt .cur { border-color: var(--red); box-shadow: inset 0 0 0 2px var(--red); background: #cf222915; }
+
+#voiceBar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.v-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#voiceTranscript { flex: 1; color: var(--ink); font-weight: 600; }
+#voiceHint { font-size: 12px; color: var(--mute); }
+#voiceCorrections { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.v-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.v-chip.fix { border-color: var(--red); color: var(--red); }
+.v-menu-tip {
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--mute);
+  margin-bottom: 12px;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 999px;
+  z-index: 30;
+  font-size: 15px;
+  font-weight: 600;
+  max-width: 92%;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ultimate Banking</h1>
+  <div id="tools">
+    <button id="sn" onclick="mute()">Sound on</button>
+    <button id="vc" onclick="vcToggle()">Voice off</button>
+    <button onclick="voiceHelp()">Voice guide</button>
+    <button onclick="newSheet()">New game</button>
+  </div>
+</header>
+<main id="main">
+  <div id="voiceBar" hidden>
+    <div class="v-top">
+      <span id="voiceTranscript">Say "MU" to activate voice...</span>
+      <button type="button" class="v-chip fix" onclick="undo()">Undo</button>
+    </div>
+    <div id="voiceCorrections" hidden></div>
+    <div id="voiceHint">Say <b>"MU"</b> to wake voice, then speak any command (or say <b>"MU, Ship buys Mayfair"</b> in one breath!)</div>
+  </div>
+  <div id="view"></div>
+</main>
+<nav id="nav">
+  <button data-t="p" onclick="tab='p';render()">Players</button>
+  <button data-t="r" onclick="tab='r';render()">Title deeds</button>
+  <button data-t="l" onclick="tab='l';render()">Log</button>
+</nav>
+<div id="ov" hidden><div class="sheet" role="dialog" aria-modal="true"><h2 id="st"></h2><div id="sb"></div><div class="foot" id="sf"></div></div></div>
+<div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),M=n=>'M'+n.toLocaleString('en-US');
+
+const UK=['Old Kent Road','Whitechapel Road','The Angel Islington','Euston Road','Pentonville Road','Pall Mall','Whitehall','Northumberland Avenue','Bow Street','Marlborough Street','Vine Street','Strand','Fleet Street','Trafalgar Square','Leicester Square','Coventry Street','Piccadilly','Regent Street','Oxford Street','Bond Street','Park Lane','Mayfair'];
+const US=['Mediterranean Avenue','Baltic Avenue','Oriental Avenue','Vermont Avenue','Connecticut Avenue','St. Charles Place','States Avenue','Virginia Avenue','St. James Place','Tennessee Avenue','New York Avenue','Kentucky Avenue','Indiana Avenue','Illinois Avenue','Atlantic Avenue','Ventnor Avenue','Marvin Gardens','Pacific Avenue','North Carolina Avenue','Pennsylvania Avenue','Park Place','Boardwalk'];
+const BP=[60,60,100,100,120,140,140,160,180,180,200,220,220,240,260,260,280,300,300,320,350,400];
+const GR=[0,0,1,1,1,2,2,2,3,3,3,4,4,4,5,5,5,6,6,6,7,7];
+const GC=['#8b5a2b','#8fd0ee','#e0559f','#f28c28','#e0302a','#f2d200','#1fa24a','#1b4fa0'];
+
+// Exact Official Hasbro Monopoly Ultimate Banking 5-Level Rent Matrix
+const R=[
+  [10, 20, 40, 80, 150],     // Brown 1 (Med / Old Kent) - M60
+  [20, 40, 80, 160, 250],    // Brown 2 (Baltic / Whitechapel) - M60
+  [30, 60, 120, 240, 400],   // Light Blue 1 (Oriental / Angel Islington) - M100
+  [30, 60, 120, 240, 400],   // Light Blue 2 (Vermont / Euston) - M100
+  [40, 80, 160, 320, 450],   // Light Blue 3 (Conn / Pentonville) - M120
+  [50, 100, 200, 380, 600],  // Pink 1 (St Charles / Pall Mall) - M140
+  [50, 100, 200, 380, 600],  // Pink 2 (States / Whitehall) - M140
+  [60, 120, 240, 450, 700],  // Pink 3 (Virginia / Northumberland) - M160
+  [70, 140, 280, 520, 800],  // Orange 1 (St James / Bow St) - M180
+  [70, 140, 280, 520, 800],  // Orange 2 (Tennessee / Marlborough) - M180
+  [80, 160, 320, 600, 900],  // Orange 3 (NY Ave / Vine St) - M200
+  [90, 170, 380, 750, 1160], // Red 1 (Kentucky / Strand) - M220
+  [90, 170, 380, 750, 1160], // Red 2 (Indiana / Fleet St) - M220
+  [100, 200, 400, 800, 1200],// Red 3 (Illinois / Trafalgar) - M240
+  [110, 220, 450, 900, 1300],// Yellow 1 (Atlantic / Leicester) - M260
+  [110, 220, 450, 900, 1300],// Yellow 2 (Ventnor / Coventry) - M260
+  [120, 240, 500, 1000, 1400],// Yellow 3 (Marvin / Piccadilly) - M280
+  [130, 260, 550, 1100, 1600],// Green 1 (Pacific / Regent) - M300
+  [130, 260, 550, 1100, 1600],// Green 2 (NC Ave / Oxford) - M300
+  [150, 300, 600, 1200, 1700],// Green 3 (Penn Ave / Bond) - M320
+  [175, 350, 700, 1400, 2000],// Dark Blue 1 (Park Place / Park Lane) - M350
+  [200, 400, 800, 1700, 2500] // Dark Blue 2 (Boardwalk / Mayfair) - M400
+];
+
+const TC=['#cf2229','#1b4fa0','#1fa24a','#f28c28','#7b3fa0','#0f8c8c'];
+const TOKENS=[
+  {n:'Ship',icon:'🚢',aliases:['ship','boat','battleship','yacht','vessel','ferry','cruise','sheep','cheap','chip','sip']},
+  {n:'Car',icon:'🚗',aliases:['car','racecar','race car','auto','automobile','vehicle','taxi','kar','card','cart']},
+  {n:'Helicopter',icon:'🚁',aliases:['helicopter','chopper','heli','copter','helicopters']},
+  {n:'Aeroplane',icon:'✈️',aliases:['aeroplane','airplane','plane','jet','aircraft','flight','fly','plain','aero plain','aero plan']},
+  {n:'Train',icon:'🚂',aliases:['train','locomotive','rail','railway','engine','terrain','trane']},
+  {n:'Motorcycle',icon:'🏍️',aliases:['motorcycle','motorbike','bike','scooter','cycle','motor bike','motor cycle']}
+];
+let S=null,tab='p',nn=4,selTokens=[0,1,2,3,4,5],sc0=1500,uk=true,fan=0,bidv=0;const hist=[];
+try{S=JSON.parse(localStorage.getItem('mub_v7'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mub_v7',JSON.stringify(S))}catch(e){}};
+const ALL=[...Array(22).keys()],grp=id=>ALL.filter(i=>GR[i]===GR[id]),owned=i=>ALL.filter(k=>S.o[k]===i),nm=i=>i<0?'Bank':S.p[i].n;
+const D=id=>{const d=S.d[id]||{};return{n:d.n||(S.uk?UK:US)[id],pr:d.pr||BP[id],r:d.r||R[id]}};
+
+let ac;function beep(f,t){setTimeout(()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}catch(e){}},t)}
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+function sheet(t,body,btns){
+  $('st').textContent=t;
+  const voiceBanner = listening ? `<div class="v-menu-tip">🎙️ <b>Menu Voice:</b> Say an option name, player, amount, <b>"Confirm"</b>, or <b>"Close"</b></div>` : '';
+  $('sb').innerHTML=voiceBanner + body;
+  const f=$('sf');f.innerHTML='';
+  btns.concat([['Close',shut]]).forEach(([l,fn,c])=>{const b=document.createElement('button');b.textContent=l;b.className=c||'';b.onclick=fn;f.append(b)});
+  $('ov').hidden=false;
+}
+function shut(){$('ov').hidden=true}
+$('ov').onclick=e=>{if(e.target===$('ov'))shut()};
+
+/* Dropdown-Free Visual Touch Pickers */
+function createPicker(key, options, defaultVal, onChange) {
+  window['_picker_' + key] = defaultVal;
+  return `<div class="picker-grid" id="picker_${key}">` +
+    options.map(opt => `
+      <button type="button" class="picker-btn ${opt.val === defaultVal ? 'sel' : ''}" data-val="${opt.val}"
+              onclick="selectPicker('${key}', '${opt.val}', this${onChange ? `, ${onChange}` : ''})">
+        ${esc(opt.label)}
+      </button>
+    `).join('') +
+  `</div>`;
+}
+
+function selectPicker(key, val, el, onChange) {
+  window['_picker_' + key] = isNaN(val) ? val : +val;
+  const parent = el.closest('.picker-grid');
+  if (parent) {
+    [...parent.querySelectorAll('.picker-btn')].forEach(b => b.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  if (onChange) onChange(window['_picker_' + key]);
+}
+
+function setPickerValue(key, val) {
+  window['_picker_' + key] = isNaN(val) ? val : +val;
+  const grid = $('picker_' + key);
+  if (!grid) return;
+  [...grid.querySelectorAll('.picker-btn')].forEach(b => {
+    b.classList.toggle('sel', String(b.dataset.val) === String(val));
+  });
+}
+
+function getPicker(key) {
+  return window['_picker_' + key];
+}
+
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()};
+function commit(msg){S.log.unshift(msg);S.log.length=Math.min(S.log.length,150);save();render();if(!S.mute){beep(660,0);beep(880,120);if(fan){beep(1047,240);beep(1319,360);fan=0}}}
+
+function pay(f,t,a,why,done,after){
+  if(!(a>0))return toast('Enter an amount above M0');
+  if(f>=0&&S.p[f].cash<a)return debt(f,t,a,why,done,after);
+  snap();if(f>=0)S.p[f].cash-=a;if(t>=0)S.p[t].cash+=a;done&&done();
+  commit(`${nm(f)} paid ${nm(t)} ${M(a)}${why?' ('+why+')':''}`);shut();after&&after()
+}
+
+function debt(f,t,a,why,done,after){
+  const p=S.p[f],ids=owned(f);
+  sheet(p.n+' can’t cover '+M(a),`<p>Balance ${M(p.cash)}. Select properties to liquidate at purchase value.</p>`+(ids.length?ids.map(i=>`<label class="ck"><input type="checkbox" value="${i}"> ${esc(D(i).n)} (${M(D(i).pr)})</label>`).join(''):'<p class="tag">No properties available.</p>'),
+  [['Liquidate & Pay',()=>{
+    const ks=[...document.querySelectorAll('#sb input:checked')].map(x=>+x.value),s=ks.reduce((n,i)=>n+D(i).pr,0);
+    if(p.cash+s<a)return toast('Still short by '+M(a-p.cash-s));
+    snap();const c=Math.min(p.cash,a);p.cash+=s-a;if(t>=0)S.p[t].cash+=c;
+    ks.forEach(i=>{if(t>=0)S.o[i]=t;else{delete S.o[i];delete S.l[i]}});
+    done&&done();
+    commit(`${p.n} paid ${nm(t)} ${M(a)} (${why}) liquidating ${ks.length} propert${ks.length===1?'y':'ies'}`);shut();after&&after()
+  },'go'],
+  ['Declare Bankrupt',function(){if(!this._a){this._a=1;this.textContent='Tap again to confirm';return}bankrupt(f,t)},'bad']])
+}
+
+function bankrupt(f,t){snap();const p=S.p[f];if(t>=0)S.p[t].cash+=p.cash;p.cash=0;p.bk=true;owned(f).forEach(i=>{if(t>=0)S.o[i]=t;else{delete S.o[i];delete S.l[i]}});commit(p.n+' went bankrupt. Game over.');stand()}
+
+function setBonus(id){
+  const g=GR[id],set=grp(id);if(S.sb[g]||!set.every(i=>S.o[i]!=null))return;
+  S.sb[g]=1;const one=set.every(i=>S.o[i]===S.o[id]);
+  set.forEach(i=>S.l[i]=Math.min(5,S.l[i]+(one?2:1)));
+  fan=1;toast('Colour set complete: rent levels jump '+(one?'two':'one'))
+}
+
+function land(id,p){
+  const o=S.o[id],d=D(id);
+  if(S.p[p].jail)return toast(S.p[p].n+' is in jail.');
+  if(o==null)return pay(p,-1,d.pr,'bought '+d.n,()=>{S.o[id]=p;S.l[id]=1;setBonus(id)});
+  if(o===p){if(S.l[id]>=5)return toast('Already at level 5');snap();S.l[id]++;commit(`${S.p[p].n} raised ${d.n} to level ${S.l[id]}`);return shut()}
+  if(S.p[o].jail)return toast(S.p[o].n+' is in jail (no rent due)');
+  if(S.frz>0){snap();S.frz--;S.l[id]=Math.min(5,S.l[id]+1);commit(`${S.p[p].n} landed on ${d.n} — free rent! (${S.frz} remaining)`);return shut()}
+  pay(p,o,d.r[S.l[id]-1],'rent on '+d.n,()=>{S.l[id]=Math.min(5,S.l[id]+1)})
+}
+
+/* ============================================================================
+   UNIVERSAL VOICE ENGINE + "MU" WAKE WORD + SELF-LEARNING CORRECTION MEMORY
+   ============================================================================ */
+let rec=null, listening=false, autoRestart=false, voiceAwake=false, wakeTimer=null, voiceWatchdog=null, lastRestartAt=0;
+let voiceState = {
+  lastRaw: '',
+  lastNorm: '',
+  lastAction: null,
+  lastPropCandidates: [],
+  pendingConfirm: null
+};
+
+let customAliases = {};
+try { customAliases = JSON.parse(localStorage.getItem('mub_voice_aliases') || '{}'); } catch(e) { customAliases = {}; }
+const saveAliases = () => { try { localStorage.setItem('mub_voice_aliases', JSON.stringify(customAliases)); } catch(e) {} };
+
+const PHONETIC_ALIASES = [
+  // UK 0..21
+  ['white chapel road', 'whitechapel road'],
+  ['white chapel', 'whitechapel road'],
+  ['chapel road', 'whitechapel road'],
+  ['whitechapel rd', 'whitechapel road'],
+  ['whitechapel', 'whitechapel road'],
+  ['pentonville rd', 'pentonville road'],
+  ['ben 10 will road', 'pentonville road'],
+  ['bentonville road', 'pentonville road'],
+  ['ben ten will', 'pentonville road'],
+  ['bentonville', 'pentonville road'],
+  ['penton will', 'pentonville road'],
+  ['pentonville', 'pentonville road'],
+  ['old kent rd', 'old kent road'],
+  ['old can road', 'old kent road'],
+  ['old can', 'old kent road'],
+  ['old kint road', 'old kent road'],
+  ['old kent', 'old kent road'],
+  ['old tent road', 'old kent road'],
+  ['old tent', 'old kent road'],
+  ['angel islington', 'the angel islington'],
+  ['the angel', 'the angel islington'],
+  ['islington', 'the angel islington'],
+  ['angel', 'the angel islington'],
+  ['euston rd', 'euston road'],
+  ['houston road', 'euston road'],
+  ['euston', 'euston road'],
+  ['houston', 'euston road'],
+  ['used on road', 'euston road'],
+  ['pall mall', 'pall mall'],
+  ['pal mal', 'pall mall'],
+  ['paul mall', 'pall mall'],
+  ['paul mal', 'pall mall'],
+  ['pole mall', 'pall mall'],
+  ['white hall', 'whitehall'],
+  ['whitehole', 'whitehall'],
+  ['white wall', 'whitehall'],
+  ['northumberland ave', 'northumberland avenue'],
+  ['northumberland', 'northumberland avenue'],
+  ['north umberland', 'northumberland avenue'],
+  ['bow st', 'bow street'],
+  ['beau street', 'bow street'],
+  ['bo street', 'bow street'],
+  ['marlborough st', 'marlborough street'],
+  ['marlborough', 'marlborough street'],
+  ['marlboro street', 'marlborough street'],
+  ['marlboro', 'marlborough street'],
+  ['malborough', 'marlborough street'],
+  ['malboro', 'marlborough street'],
+  ['vine st', 'vine street'],
+  ['wine street', 'vine street'],
+  ['fine street', 'vine street'],
+  ['the strand', 'strand'],
+  ['strong', 'strand'],
+  ['fleet st', 'fleet street'],
+  ['flint street', 'fleet street'],
+  ['trafalgar sq', 'trafalgar square'],
+  ['trafalgar', 'trafalgar square'],
+  ['leicester sq', 'leicester square'],
+  ['lester square', 'leicester square'],
+  ['leicester', 'leicester square'],
+  ['lester', 'leicester square'],
+  ['lister square', 'leicester square'],
+  ['coventry st', 'coventry street'],
+  ['coventry', 'coventry street'],
+  ['coventree', 'coventry street'],
+  ['piccadilly', 'piccadilly'],
+  ['piccadily', 'piccadilly'],
+  ['pickadilly', 'piccadilly'],
+  ['pick a dilly', 'piccadilly'],
+  ['regent st', 'regent street'],
+  ['reagent street', 'regent street'],
+  ['region street', 'regent street'],
+  ['regent', 'regent street'],
+  ['oxford st', 'oxford street'],
+  ['ox ford street', 'oxford street'],
+  ['oxford', 'oxford street'],
+  ['bond st', 'bond street'],
+  ['pond street', 'bond street'],
+  ['born street', 'bond street'],
+  ['bond', 'bond street'],
+  ['park line', 'park lane'],
+  ['park land', 'park lane'],
+  ['park lane', 'park lane'],
+  ['may fair', 'mayfair'],
+  ['mayfer', 'mayfair'],
+  ['my fair', 'mayfair'],
+  ['may fare', 'mayfair'],
+  ['may fear', 'mayfair'],
+
+  // US 0..21
+  ['mediterranean ave', 'mediterranean avenue'],
+  ['mediteranean avenue', 'mediterranean avenue'],
+  ['mediterranian avenue', 'mediterranean avenue'],
+  ['mediterranean', 'mediterranean avenue'],
+  ['baltic ave', 'baltic avenue'],
+  ['baltic', 'baltic avenue'],
+  ['oriental ave', 'oriental avenue'],
+  ['orientel avenue', 'oriental avenue'],
+  ['oriental', 'oriental avenue'],
+  ['vermont ave', 'vermont avenue'],
+  ['ver mont avenue', 'vermont avenue'],
+  ['vermont', 'vermont avenue'],
+  ['connecticut ave', 'connecticut avenue'],
+  ['conneticut avenue', 'connecticut avenue'],
+  ['connecticutt avenue', 'connecticut avenue'],
+  ['connecticut', 'connecticut avenue'],
+  ['saint charles place', 'st charles place'],
+  ['st charles pl', 'st charles place'],
+  ['st charles', 'st charles place'],
+  ['states ave', 'states avenue'],
+  ['states', 'states avenue'],
+  ['virginia ave', 'virginia avenue'],
+  ['virgina avenue', 'virginia avenue'],
+  ['virginia', 'virginia avenue'],
+  ['saint james place', 'st james place'],
+  ['st james pl', 'st james place'],
+  ['st james', 'st james place'],
+  ['tennessee ave', 'tennessee avenue'],
+  ['tennesee avenue', 'tennessee avenue'],
+  ['tennessee', 'tennessee avenue'],
+  ['new york ave', 'new york avenue'],
+  ['new york', 'new york avenue'],
+  ['kentucky ave', 'kentucky avenue'],
+  ['kentucki avenue', 'kentucky avenue'],
+  ['kentucky', 'kentucky avenue'],
+  ['indiana ave', 'indiana avenue'],
+  ['indianna avenue', 'indiana avenue'],
+  ['indiana', 'indiana avenue'],
+  ['illinois ave', 'illinois avenue'],
+  ['illinoi avenue', 'illinois avenue'],
+  ['illinoise avenue', 'illinois avenue'],
+  ['illinois', 'illinois avenue'],
+  ['atlantic ave', 'atlantic avenue'],
+  ['atlantik avenue', 'atlantic avenue'],
+  ['atlantic', 'atlantic avenue'],
+  ['ventnor ave', 'ventnor avenue'],
+  ['ventner avenue', 'ventnor avenue'],
+  ['ventnor', 'ventnor avenue'],
+  ['marvin garden', 'marvin gardens'],
+  ['marvin gardens', 'marvin gardens'],
+  ['marvin', 'marvin gardens'],
+  ['pacific ave', 'pacific avenue'],
+  ['pasific avenue', 'pacific avenue'],
+  ['pacific', 'pacific avenue'],
+  ['north carolina ave', 'north carolina avenue'],
+  ['north carolina', 'north carolina avenue'],
+  ['carolina', 'north carolina avenue'],
+  ['pennsylvania ave', 'pennsylvania avenue'],
+  ['pensylvania avenue', 'pennsylvania avenue'],
+  ['pennsylvania', 'pennsylvania avenue'],
+  ['park pl', 'park place'],
+  ['park place', 'park place'],
+  ['board walk', 'boardwalk'],
+  ['board walker', 'boardwalk'],
+  ['bored walk', 'boardwalk'],
+  ['bod walk', 'boardwalk'],
+  ['broad walk', 'boardwalk'],
+
+  // Verbs, Players & Numbers
+  ['byes', 'buys'],
+  ['bye', 'buys'],
+  ['bytes', 'buys'],
+  ['bite', 'buys'],
+  ['vice', 'buys'],
+  ['player one', 'player 1'],
+  ['player two', 'player 2'],
+  ['player three', 'player 3'],
+  ['player four', 'player 4'],
+  ['player five', 'player 5'],
+  ['player six', 'player 6'],
+  ['fifty', '50'],
+  ['hundred', '100'],
+  ['one hundred', '100'],
+  ['one fifty', '150'],
+  ['two hundred', '200'],
+  ['two fifty', '250'],
+  ['three hundred', '300'],
+  ['four hundred', '400'],
+  ['five hundred', '500']
+];
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normPhrase(text) {
+  let s = String(text || '').toLowerCase()
+    .replace(/\bst\.\s*/g, 'st ')
+    .replace(/\bsaint\s+/g, 'st ')
+    .replace(/\bm(\d+)/g, '$1')
+    .replace(/\b(um+|uh+|er+|ah+|please|hey|ok|okay|monopoly)\b/g, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const customKeys = Object.keys(customAliases).sort((a, b) => b.length - a.length);
+  for (const heard of customKeys) {
+    s = s.replace(new RegExp(`\\b${escapeRegExp(heard)}\\b`, 'g'), customAliases[heard]);
+  }
+
+  for (const [alias, canonical] of PHONETIC_ALIASES) {
+    s = s.replace(new RegExp(`\\b${escapeRegExp(alias)}\\b`, 'g'), canonical);
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function skeleton(word) {
+  const w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return '';
+  let out = w[0];
+  for (let i = 1; i < w.length; i++) {
+    const c = w[i];
+    if (!'aeiouhwy'.includes(c) && c !== out[out.length - 1]) out += c;
+  }
+  return out;
+}
+
+function bigramSim(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return a[0] === b[0] ? 0.5 : 0;
+  const ga = new Set(), gb = new Set();
+  for (let i = 0; i < a.length - 1; i++) ga.add(a.slice(i, i + 2));
+  for (let i = 0; i < b.length - 1; i++) gb.add(b.slice(i, i + 2));
+  let inter = 0;
+  ga.forEach(g => { if (gb.has(g)) inter++; });
+  return (2 * inter) / (ga.size + gb.size);
+}
+
+function scoreTextMatch(phrase, targetRaw) {
+  const target = normPhrase(targetRaw);
+  const targetNoSuffix = target.replace(/\b(road|avenue|street|place|square|lane|the|card)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const tTokens = targetNoSuffix.split(' ').filter(Boolean);
+  const pTokens = phrase.split(' ').filter(Boolean);
+  if (!targetNoSuffix || !pTokens.length) return 0;
+
+  if (phrase === target || phrase === targetNoSuffix) return 1.0;
+  if (phrase.includes(target) || (targetNoSuffix.length >= 4 && phrase.includes(targetNoSuffix))) return 0.94;
+
+  let best = 0;
+  const maxWin = Math.min(pTokens.length, Math.max(1, tTokens.length + 1));
+  for (let len = 1; len <= maxWin; len++) {
+    for (let start = 0; start <= pTokens.length - len; start++) {
+      const sub = pTokens.slice(start, start + len).join(' ');
+      const sim = bigramSim(sub, targetNoSuffix);
+      const skSim = bigramSim(skeleton(sub), skeleton(targetNoSuffix));
+      let tokenHits = 0;
+      for (const tt of tTokens) {
+        if (pTokens.some(pt => pt === tt || bigramSim(pt, tt) >= 0.72 || (tt.length >= 4 && skeleton(pt) === skeleton(tt)))) {
+          tokenHits++;
+        }
+      }
+      const tokenRatio = tTokens.length ? tokenHits / tTokens.length : 0;
+      const combined = Math.max(sim * 0.85 + skSim * 0.2, tokenRatio * 0.9 + skSim * 0.15);
+      if (combined > best) best = combined;
+    }
+  }
+  return best;
+}
+
+function rankPropertiesVoice(norm) {
+  let stripped = norm
+    .replace(/\b(buy|buys|purchase|rent|rents|pay|pays|charge|raise|level|upgrade|auction|open|tap|land|lands|on|for|to|at|property|deed|card|correct|change|fix|mean|meant|wrong|no|not|instead|actually|sorry)\b/g, ' ')
+    .replace(/\bplayer\s*\d+\b/g, ' ')
+    .replace(/\b\d+\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (S && Array.isArray(S.p)) {
+    S.p.forEach((p, idx) => {
+      const pn = normPhrase(p.n);
+      if (pn) stripped = stripped.replace(new RegExp(`\\b${escapeRegExp(pn)}\\b`, 'g'), ' ');
+      const tok = TOKENS.find(t => t.n.toLowerCase() === pn) || TOKENS[p.tk ?? idx];
+      if (tok && tok.aliases) {
+        tok.aliases.forEach(al => {
+          stripped = stripped.replace(new RegExp(`\\b${escapeRegExp(normPhrase(al))}\\b`, 'g'), ' ');
+        });
+      }
+    });
+  }
+  stripped = stripped.replace(/\s+/g, ' ').trim();
+
+  if (!stripped || stripped.length < 3) return [];
+
+  return ALL.map(id => {
+    const custom = S.d && S.d[id] && S.d[id].n ? [S.d[id].n] : [];
+    const namesToTest = [...custom, UK[id], US[id]];
+    let sc = 0;
+    for (const n of namesToTest) {
+      sc = Math.max(sc, scoreTextMatch(norm, n), scoreTextMatch(stripped, n));
+    }
+    return { id, score: sc };
+  }).filter(x => x.score >= 0.48).sort((a, b) => b.score - a.score);
+}
+
+function findPlayersInSpeech(norm) {
+  if (!S) return [];
+  const matches = [];
+  S.p.forEach((p, idx) => {
+    if (p.bk) return;
+    const pn = normPhrase(p.n);
+    const pTag = 'player ' + (idx + 1);
+    const tok = TOKENS.find(t => t.n.toLowerCase() === pn) || TOKENS[p.tk ?? idx];
+    const terms = [pn, pTag, ...(tok ? tok.aliases : [])].filter(Boolean);
+    let pos = -1;
+
+    for (const term of terms) {
+      const rx = new RegExp(`\\b${escapeRegExp(normPhrase(term))}\\b`);
+      const m = rx.exec(norm);
+      if (m && (pos === -1 || m.index < pos)) pos = m.index;
+    }
+
+    if (pos === -1) {
+      const tokens = norm.split(' ');
+      tokens.forEach(t => {
+        if (pn && t.length >= 3 && (bigramSim(t, pn) >= 0.78 || skeleton(t) === skeleton(pn))) {
+          const idxPos = norm.indexOf(t);
+          if (pos === -1 || idxPos < pos) pos = idxPos;
+        }
+      });
+    }
+    if (pos !== -1) matches.push({ idx, pos });
+  });
+  return matches.sort((a, b) => a.pos - b.pos).map(m => m.idx);
+}
+
+function extractAmount(norm) {
+  const cleaned = norm.replace(/\bplayer\s*\d+\b/g, '');
+  const m = cleaned.match(/\b(\d+)\b/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function renderCorrectionChips(chips) {
+  const box = $('voiceCorrections');
+  if (!chips || !chips.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  box.hidden = false;
+  box.innerHTML = `<span class="tag" style="font-size:12px">Quick fix:</span>` + chips.map(c =>
+    `<button type="button" class="v-chip ${c.fix ? 'fix' : ''}" onclick="${c.fn}">${esc(c.label)}</button>`
+  ).join('');
+}
+
+function learnAlias(heardPhrase, targetCanonical) {
+  const cleanHeard = String(heardPhrase || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (cleanHeard && cleanHeard.length >= 3 && cleanHeard !== targetCanonical) {
+    customAliases[cleanHeard] = targetCanonical;
+    saveAliases();
+  }
+}
+
+function voiceCorrectProperty(newPropId, trainFromLast) {
+  if (trainFromLast && voiceState.lastNorm) {
+    const stripped = voiceState.lastNorm
+      .replace(/\b(correct|correction|change|fix|not|no|meant|mean|to|for|buy|rent|open|auction|property|instead|actually|sorry)\b/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (stripped) learnAlias(stripped, normPhrase(D(newPropId).n));
+  }
+  const pIdx = voiceState.lastAction && voiceState.lastAction.player !== undefined ? voiceState.lastAction.player : undefined;
+  const isAuc = voiceState.lastAction && voiceState.lastAction.type === 'auction';
+  const wasExecuted = voiceState.lastAction && voiceState.lastAction.executed;
+  if (wasExecuted && hist.length) {
+    undo();
+    if (isAuc) aucSheet(newPropId);
+    else if (pIdx !== undefined) land(newPropId, pIdx);
+    else propSheet(newPropId, pIdx);
+  } else {
+    if (isAuc) aucSheet(newPropId);
+    else propSheet(newPropId, pIdx);
+  }
+  toast(`Corrected to ${D(newPropId).n}` + (trainFromLast ? ' (Saved to voice memory)' : ''));
+}
+
+function voiceRepeatWithPlayer(playerIdx) {
+  if (!voiceState.lastAction) return toast('Nothing to update');
+  const act = voiceState.lastAction;
+  if (act.type === 'property') {
+    if (act.executed && hist.length) {
+      undo();
+      land(act.propId, playerIdx);
+    } else {
+      propSheet(act.propId, playerIdx);
+    }
+    toast(`Switched to ${S.p[playerIdx].n}`);
+  } else if (act.type === 'go') {
+    undo();
+    pay(-1, playerIdx, 200, 'passed GO');
+  } else if (act.type === 'jail') {
+    undo();
+    snap(); S.p[playerIdx].jail = true; commit(S.p[playerIdx].n + ' went to Jail');
+  } else if (act.type === 'pay' && hist.length) {
+    undo();
+    if (act.dir === 'from') pay(playerIdx, act.to, act.amount, 'voice transfer');
+    else pay(act.from, playerIdx, act.amount, 'voice transfer');
+  }
+}
+
+/* ============================================================================
+   MODAL & ACTIVE CONTEXT VOICE HANDLER (Controls open dialogs hands-free!)
+   ============================================================================ */
+function handleOpenSheetVoice(norm) {
+  if ($('ov').hidden) return false;
+  const title = $('st').textContent.toLowerCase();
+  const players = findPlayersInSpeech(norm);
+  const amt = extractAmount(norm);
+
+  // 1. Close / cancel dialog
+  if (/\b(close|cancel|dismiss|exit|back|nevermind|never mind)\b/.test(norm)) {
+    shut();
+    toast('Closed dialog');
+    return true;
+  }
+
+  // 2. Auction Sheet Voice Controls
+  if (title.startsWith('auction:')) {
+    if (/\b(undo|minus|lower|reduce|back)\b/.test(norm)) {
+      bid(-20); toast('Bid reduced to ' + M(bidv)); return true;
+    }
+    if (amt && amt >= 20) {
+      bidv = amt; $('bd').textContent = M(bidv); toast('Bid set to ' + M(bidv)); return true;
+    }
+    if (/\b(bid|plus|add|raise|up)\b/.test(norm)) {
+      bid(20); toast('Bid raised to ' + M(bidv)); return true;
+    }
+    if (players.length) {
+      const btn = [...document.querySelectorAll('#picker_auc_player .picker-btn')].find(b => b.textContent.includes(S.p[players[0]].n));
+      if (btn) btn.click();
+      if (/\b(win|wins|winner|sold|buy|buys|confirm|yes)\b/.test(norm)) {
+        const goBtn = $('sf').querySelector('.go');
+        if (goBtn) goBtn.click();
+      } else {
+        toast('Selected bidder: ' + S.p[players[0]].n);
+      }
+      return true;
+    }
+  }
+
+  // 3. Debt Liquidation Checkboxes
+  const checks = [...document.querySelectorAll('#sb input[type="checkbox"]')];
+  if (checks.length) {
+    if (/\b(select all|check all|all properties)\b/.test(norm)) {
+      checks.forEach(c => { c.checked = true; });
+      toast('Selected all properties');
+      return true;
+    }
+    const ranked = rankPropertiesVoice(norm);
+    if (ranked.length) {
+      const cb = checks.find(c => +c.value === ranked[0].id);
+      if (cb) {
+        cb.checked = !cb.checked;
+        toast(`${cb.checked ? 'Selected' : 'Unselected'} ${D(ranked[0].id).n}`);
+        return true;
+      }
+    }
+  }
+
+  // 4. Pay / Collect Menu Controls ("From Ship to Car", "Ship to Bank 150", "Transfer")
+  if (document.querySelector('#picker_pay_from') && document.querySelector('#picker_pay_to')) {
+    let acted = false;
+    const fromBtns = [...document.querySelectorAll('#picker_pay_from .picker-btn')];
+    const toBtns = [...document.querySelectorAll('#picker_pay_to .picker-btn')];
+    const hasBank = /\bbank\b/.test(norm);
+
+    if (players.length >= 2) {
+      const b1 = fromBtns.find(b => b.textContent.includes(S.p[players[0]].n));
+      const b2 = toBtns.find(b => b.textContent.includes(S.p[players[1]].n));
+      if (b1) b1.click();
+      if (b2) b2.click();
+      toast(`${S.p[players[0]].n} → ${S.p[players[1]].n}`);
+      acted = true;
+    } else if (players.length === 1 && hasBank) {
+      const bankIdx = norm.indexOf('bank');
+      const pName = normPhrase(S.p[players[0]].n);
+      const pIdx = norm.indexOf(pName);
+      if (bankIdx !== -1 && pIdx !== -1 && bankIdx < pIdx) {
+        fromBtns[0]?.click();
+        toBtns.find(b => b.textContent.includes(S.p[players[0]].n))?.click();
+        toast(`Bank → ${S.p[players[0]].n}`);
+      } else {
+        fromBtns.find(b => b.textContent.includes(S.p[players[0]].n))?.click();
+        toBtns[0]?.click();
+        toast(`${S.p[players[0]].n} → Bank`);
+      }
+      acted = true;
+    } else if (players.length === 1) {
+      if (/\b(to|collect|collects|receive)\b/.test(norm)) {
+        toBtns.find(b => b.textContent.includes(S.p[players[0]].n))?.click();
+        toast('To: ' + S.p[players[0]].n);
+      } else {
+        fromBtns.find(b => b.textContent.includes(S.p[players[0]].n))?.click();
+        toast('From: ' + S.p[players[0]].n);
+      }
+      acted = true;
+    } else if (hasBank) {
+      if (/\bto bank\b/.test(norm)) { toBtns[0]?.click(); toast('To: Bank'); }
+      else { fromBtns[0]?.click(); toast('From: Bank'); }
+      acted = true;
+    }
+
+    if (amt && $('n')) {
+      $('n').value = amt;
+      toast('Amount set to ' + M(amt));
+      acted = true;
+    }
+
+    if (/\b(transfer|send|pay|confirm|yes|submit|done|go)\b/.test(norm)) {
+      const goBtn = $('sf').querySelector('.go');
+      if (goBtn) { goBtn.click(); return true; }
+    }
+    if (acted) return true;
+  }
+
+  // 5. Gift for Two Menu ("Ship and Car", "Collect")
+  if (document.querySelector('#picker_g1') && document.querySelector('#picker_g2')) {
+    if (players.length >= 2) {
+      [...document.querySelectorAll('#picker_g1 .picker-btn')].find(b => b.textContent.includes(S.p[players[0]].n))?.click();
+      [...document.querySelectorAll('#picker_g2 .picker-btn')].find(b => b.textContent.includes(S.p[players[1]].n))?.click();
+      toast(`Selected ${S.p[players[0]].n} & ${S.p[players[1]].n}`);
+      if (/\b(collect|confirm|yes|go|play)\b/.test(norm)) {
+        $('sf').querySelector('.go')?.click();
+      }
+      return true;
+    }
+  }
+
+  // 6. Location & Free Property Menus
+  const hasPropPicker = document.querySelector('#picker_loc_prop') || document.querySelector('#picker_free_prop');
+  if (hasPropPicker) {
+    let acted = false;
+    if (players.length) {
+      const pGrid = document.querySelector('#picker_loc_player') || document.querySelector('#picker_free_user');
+      pGrid?.querySelectorAll('.picker-btn').forEach(b => {
+        if (b.textContent.includes(S.p[players[0]].n)) { b.click(); acted = true; }
+      });
+    }
+    const ranked = rankPropertiesVoice(norm);
+    if (ranked.length) {
+      const propName = D(ranked[0].id).n;
+      const propGrid = document.querySelector('#picker_loc_prop') || document.querySelector('#picker_free_prop');
+      propGrid?.querySelectorAll('.picker-btn').forEach(b => {
+        if (b.textContent.includes(propName)) { b.click(); acted = true; }
+      });
+    }
+    if (/\b(confirm|yes|move|claim|go|pay)\b/.test(norm)) {
+      $('sf').querySelector('.go')?.click();
+      return true;
+    }
+    if (acted) return true;
+  }
+
+  // 7. Generic Picker Button Match inside Open Sheet (Event cards, tokens, players, etc.)
+  const pickerBtns = [...document.querySelectorAll('#sb .picker-btn')];
+  if (pickerBtns.length) {
+    let bestBtn = null, bestScore = 0;
+    for (const btn of pickerBtns) {
+      const cleanLabel = btn.textContent.replace(/[^\w\s]/g, ' ').trim();
+      const sc = scoreTextMatch(norm, cleanLabel);
+      if (sc > bestScore) { bestScore = sc; bestBtn = btn; }
+    }
+    if (bestBtn && bestScore >= 0.52) {
+      bestBtn.click();
+      toast('Selected: ' + bestBtn.textContent.trim());
+      if (/\b(confirm|yes|play|use|save|send|collect|claim|go|do it)\b/.test(norm)) {
+        const goBtn = $('sf').querySelector('.go');
+        if (goBtn) goBtn.click();
+      }
+      return true;
+    }
+  }
+
+  // 8. Amount input in Pay / Collect or Edit modal
+  if (amt && $('n')) {
+    $('n').value = amt;
+    toast('Amount set to ' + M(amt));
+    if (/\b(transfer|send|pay|confirm|yes|submit|done)\b/.test(norm)) {
+      const goBtn = $('sf').querySelector('.go');
+      if (goBtn) goBtn.click();
+    }
+    return true;
+  }
+
+  // 9. Footer button matching ("Auction", "Edit Card", "Draw Random", "Send to Jail", "Out of Jail", "Declare Bankrupt", "Confirm")
+  const footBtns = [...document.querySelectorAll('#sf button')];
+  if (/\b(confirm|yes|submit|done|execute|save|ok|okay|do it|apply|proceed)\b/.test(norm)) {
+    const goBtn = $('sf').querySelector('.go');
+    if (goBtn) { goBtn.click(); return true; }
+  }
+  for (const fb of footBtns) {
+    const label = fb.textContent.replace(/[^\w\s]/g, ' ').trim();
+    if (label && scoreTextMatch(norm, label) >= 0.65) {
+      fb.click();
+      return true;
+    }
+  }
+
+  // 10. Correct property while property sheet is open
+  if (/\b(correct|wrong|no|not|meant|change)\b/.test(norm)) {
+    const ranked = rankPropertiesVoice(norm);
+    if (ranked.length) {
+      voiceCorrectProperty(ranked[0].id, true);
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/* ============================================================================
+   MAIN VOICE INTENT PARSER
+   ============================================================================ */
+function parseVoiceSentence(sentence) {
+  const norm = normPhrase(sentence);
+  if (!norm) return;
+
+  if (!S) {
+    const pCount = norm.match(/\b([2-6])\s*player/);
+    if (pCount) { keep(); nn = +pCount[1]; setup(); return toast(`Set to ${nn} players`); }
+    if (/\b(uk|london|british)\b/.test(norm)) { keep(); uk = true; setup(); return toast('Set to UK / London edition'); }
+    if (/\b(us|american|classic)\b/.test(norm)) { keep(); uk = false; setup(); return toast('Set to US Classic edition'); }
+    if (/\b(start|begin|play)\b/.test(norm)) { start(); return toast('Game started!'); }
+    return toast('Say "Start game", "4 players", or "UK / US edition"');
+  }
+
+  // 1. IMMEDIATE CORRECTION & UNDO INTENTS
+  if (/^(undo|undo that|cancel last|go back|mistake|oops|revert|roll back)$/.test(norm) || /\bundo last\b/.test(norm)) {
+    undo();
+    renderCorrectionChips([]);
+    return;
+  }
+
+  if (/\b(correct|correction|change|fix|i meant|meant|wrong|not that|instead|actually|sorry)\b/.test(norm)) {
+    const corrAmt = extractAmount(norm);
+    if (corrAmt && voiceState.lastAction && voiceState.lastAction.type === 'pay' && hist.length) {
+      undo();
+      const act = voiceState.lastAction;
+      pay(act.from, act.to, corrAmt, 'corrected amount');
+      voiceState.lastAction = { ...act, amount: corrAmt };
+      renderCorrectionChips([{ label: `Undo M${corrAmt}`, fn: 'undo()', fix: true }]);
+      return;
+    }
+    const ranked = rankPropertiesVoice(norm);
+    if (ranked.length) {
+      voiceCorrectProperty(ranked[0].id, true);
+      return;
+    }
+    const players = findPlayersInSpeech(norm);
+    if (players.length && voiceState.lastAction) {
+      voiceRepeatWithPlayer(players[0]);
+      return;
+    }
+    if (hist.length) {
+      undo();
+      return toast('Undid last action — please repeat your command');
+    }
+  }
+
+  // 2. CHECK IF A MODAL SHEET IS ALREADY OPEN
+  if (handleOpenSheetVoice(norm)) return;
+
+  voiceState.lastRaw = sentence;
+  voiceState.lastNorm = norm;
+
+  const players = findPlayersInSpeech(norm);
+  const amount = extractAmount(norm);
+  const rankedProps = rankPropertiesVoice(norm);
+  voiceState.lastPropCandidates = rankedProps;
+
+  // 3. PASS GO
+  if (/\b(pass go|passed go|collect go|collect 200|salary)\b/.test(norm) || norm === 'go') {
+    if (players.length) {
+      voiceState.lastAction = { type: 'go', player: players[0] };
+      pay(-1, players[0], 200, 'passed GO');
+      renderCorrectionChips([
+        { label: 'Undo Pass GO', fn: 'undo()', fix: true },
+        ...S.p.map((p, idx) => (!p.bk && idx !== players[0]) ? { label: `Meant ${p.n}`, fn: `voiceRepeatWithPlayer(${idx})` } : null).filter(Boolean)
+      ]);
+      return;
+    }
+    return goSheet();
+  }
+
+  // 4. DIRECT PLAYER-TO-PLAYER OR BANK PAYMENT / COLLECTION
+  if (/\b(pay|pays|paid|transfer|give|gives|collect|collects|receive|receives|fine|tax)\b/.test(norm) && rankedProps.length === 0) {
+    if (amount && amount > 0) {
+      if (players.length >= 2 && players[0] !== players[1]) {
+        voiceState.lastAction = { type: 'pay', from: players[0], to: players[1], amount, dir: 'from' };
+        pay(players[0], players[1], amount, 'voice transfer');
+        renderCorrectionChips([
+          { label: `Undo M${amount}`, fn: 'undo()', fix: true },
+          { label: 'Swap Payer/Receiver', fn: `undo();pay(${players[1]},${players[0]},${amount},'swapped transfer')` }
+        ]);
+        return;
+      }
+      if (players.length === 1 && /\b(collect|collects|receive|receives|from bank|bank pays)\b/.test(norm)) {
+        voiceState.lastAction = { type: 'pay', from: -1, to: players[0], amount, dir: 'to' };
+        pay(-1, players[0], amount, 'voice collect');
+        renderCorrectionChips([{ label: `Undo M${amount}`, fn: 'undo()', fix: true }]);
+        return;
+      }
+      if (players.length === 1) {
+        voiceState.lastAction = { type: 'pay', from: players[0], to: -1, amount, dir: 'from' };
+        pay(players[0], -1, amount, 'voice payment');
+        renderCorrectionChips([{ label: `Undo M${amount}`, fn: 'undo()', fix: true }]);
+        return;
+      }
+    }
+    return paySheet();
+  }
+
+  // 5. LOCATION SPACE
+  if (/\b(location|teleport|move to|fly to)\b/.test(norm)) {
+    if (players.length && rankedProps.length) {
+      const p = players[0], propId = rankedProps[0].id;
+      if (S.p[p].jail) return toast(S.p[p].n + ' is in Jail');
+      pay(p, -1, 100, 'Location fee', null, () => land(propId, p));
+      renderCorrectionChips([{ label: 'Undo Location', fn: 'undo()', fix: true }]);
+      return;
+    }
+    return locSheet();
+  }
+
+  // 6. EVENT CARDS
+  if (/\b(event|chance|community|draw card|random card)\b/.test(norm)) {
+    if (/\b(random|draw)\b/.test(norm)) {
+      const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+      toast('Drew Event: ' + card.t);
+      return card.run();
+    }
+    const matchedCard = CARDS.find(c => norm.includes(normPhrase(c.t)) || scoreTextMatch(norm, c.t) >= 0.72);
+    if (matchedCard) {
+      toast('Event: ' + matchedCard.t);
+      return matchedCard.run();
+    }
+    return evSheet();
+  }
+
+  // 7. JAIL ACTIONS
+  if (/\b(jail fine|pay jail|bail|leave jail|out of jail)\b/.test(norm)) {
+    const targetP = players.length ? players[0] : S.p.findIndex(p => p.jail && !p.bk);
+    if (targetP !== -1 && S.p[targetP].jail) {
+      pay(targetP, -1, 100, 'left jail', () => { S.p[targetP].jail = false; });
+      renderCorrectionChips([{ label: 'Undo Bail', fn: 'undo()', fix: true }]);
+      return;
+    }
+    return toast('No jailed player found');
+  }
+  if (/\b(roll double|rolled double|doubles)\b/.test(norm)) {
+    const targetP = players.length ? players[0] : S.p.findIndex(p => p.jail && !p.bk);
+    if (targetP !== -1 && S.p[targetP].jail) {
+      snap(); S.p[targetP].jail = false; commit(S.p[targetP].n + ' rolled double & left Jail');
+      renderCorrectionChips([{ label: 'Undo Jail Release', fn: 'undo()', fix: true }]);
+      return;
+    }
+  }
+  if (/\b(jail|arrest|go to jail|send to jail)\b/.test(norm)) {
+    if (players.length) {
+      voiceState.lastAction = { type: 'jail', player: players[0] };
+      snap(); S.p[players[0]].jail = true; commit(S.p[players[0]].n + ' went to Jail');
+      renderCorrectionChips([{ label: 'Undo Jail', fn: 'undo()', fix: true }]);
+      return;
+    }
+    return pinfoPick();
+  }
+
+  // 8. PROPERTY INTERACTIONS (Buy, Rent, Raise Level, Auction, or Inspect)
+  if (rankedProps.length) {
+    const topProp = rankedProps[0].id;
+    const altProps = rankedProps.slice(1, 4);
+    const isAuction = /\b(auction|bid)\b/.test(norm);
+    const isInstantExecute = /\b(buy|buys|purchase|rent|rents|pay rent|pays rent|raise|upgrade|land|lands)\b/.test(norm) && players.length > 0;
+
+    voiceState.lastAction = {
+      type: isAuction ? 'auction' : 'property',
+      propId: topProp,
+      player: players.length ? players[0] : undefined,
+      executed: isInstantExecute
+    };
+
+    const chips = [];
+    if (isInstantExecute) chips.push({ label: 'Undo Action', fn: 'undo()', fix: true });
+    altProps.forEach(alt => {
+      chips.push({ label: `Meant ${D(alt.id).n}?`, fn: `voiceCorrectProperty(${alt.id}, true)` });
+    });
+    if (players.length) {
+      S.p.forEach((pl, idx) => {
+        if (!pl.bk && idx !== players[0]) {
+          chips.push({ label: `Not ${S.p[players[0]].n} → ${pl.n}`, fn: `voiceRepeatWithPlayer(${idx})` });
+        }
+      });
+    }
+    renderCorrectionChips(chips);
+
+    if (isAuction) {
+      aucSheet(topProp);
+      return toast(`Auction: ${D(topProp).n}`);
+    }
+
+    if (isInstantExecute) {
+      land(topProp, players[0]);
+      return;
+    }
+
+    propSheet(topProp, players.length ? players[0] : undefined);
+    return toast(
+      players.length
+        ? `Opened ${D(topProp).n} for ${S.p[players[0]].n}`
+        : `Opened ${D(topProp).n}`
+    );
+  }
+
+  // 9. DIRECT PLAYER CARD MENU
+  if (players.length && !/\b(pay|jail|pass)\b/.test(norm)) {
+    pinfo(players[0]);
+    return toast(`Opened ${S.p[players[0]].n}`);
+  }
+
+  // 10. NAVIGATION, STANDINGS, BANKRUPTCY & SYSTEM COMMANDS
+  if (/\b(standing|leader|leaderboard|score|who is winning|assets)\b/.test(norm)) return stand();
+  if (/\b(log|history|transactions)\b/.test(norm)) { tab='l'; render(); return toast('Opened Log'); }
+  if (/\b(player|players|board|home)\b/.test(norm)) { tab='p'; render(); return toast('Opened Players'); }
+  if (/\b(deed|deeds|title deeds|properties)\b/.test(norm)) { tab='r'; render(); return toast('Opened Title Deeds'); }
+  if (/\b(help|guide|commands|what can i say)\b/.test(norm)) return voiceHelp();
+  if (/\b(mute|unmute|sound)\b/.test(norm)) return mute();
+  if (/\b(close|dismiss)\b/.test(norm)) return shut();
+  if (/\b(new game|reset game)\b/.test(norm)) return newSheet();
+
+  if (/\bbankrupt\b/.test(norm)) {
+    if (players.length) {
+      bankrupt(players[0], -1);
+      renderCorrectionChips([{ label: 'Undo Bankruptcy', fn: 'undo()', fix: true }]);
+      return;
+    }
+    const pOpts = playerOptions(false);
+    return sheet('Bankrupt Player', '<p>Select player to declare bankrupt.</p>' + createPicker('bk_p', pOpts, pOpts[0].val), [
+      ['Confirm Bankruptcy', () => bankrupt(getPicker('bk_p'), -1), 'bad']
+    ]);
+  }
+
+  toast(`Heard "${sentence}" — try "Voice guide" for commands`);
+}
+
+function voiceHelp() {
+  const savedCount = Object.keys(customAliases).length;
+  sheet('Voice Control & "MU" Wake Guide', `
+    <p class="tag" style="margin-top:0">Tap <b>Voice</b> once to enable background listening, then wake it anytime by saying <b>"MU"</b> (pronounced <i>"M-U"</i> or <i>"Moo"</i>):</p>
+    <div class="log"><b>Wake + Command Together:</b> "MU, Ship buys Mayfair", "MU, From Ship to Car 150", "MU, Event Swap Card"</div>
+    <div class="log"><b>Two-Step Wake:</b> Say <b>"MU"</b> (waits for the chime), then say any command or menu button for the next 15 seconds.</div>
+    <div class="log"><b>Player Menu:</b> "MU, Ship", "MU, Car", "MU, Helicopter", "MU, Aeroplane"</div>
+    <div class="log"><b>Inside Popups:</b> "MU, Bid 120", "MU, Ship wins", "MU, Transfer", "MU, Confirm", or "MU, Close"</div>
+    <div class="log"><b>Smart Correction:</b> Say <b>"MU, Undo"</b>, <b>"MU, Correct to Pentonville Road"</b>, or tap the <b>Quick Fix</b> chips (${savedCount} custom phrases learned).</div>
+  `, savedCount ? [['Clear Learned Voice Phrases', () => { customAliases = {}; saveAliases(); toast('Cleared learned voice corrections'); shut(); }, 'bad']] : []);
+}
+
+const WAKE_WORD_RX = /^(?:hey\s+|ok\s+|okay\s+|hi\s+)?(?:m\s*u|mu|m\s+you|em\s+you|moo|mew|miu|am\s+you|m\.u\.|emu|m\s*o\s*o|my\s+you|and\s+you|im\s+you)\b[\s,.:;-]*(.*)$/i;
+
+function setVoiceAwake(awake) {
+  voiceAwake = awake;
+  clearTimeout(wakeTimer);
+  const btn = $('vc');
+  if (!listening) {
+    btn.textContent = 'Voice off';
+    btn.classList.remove('active');
+    return;
+  }
+  if (awake) {
+    btn.textContent = '🎙️ MU Active';
+    btn.classList.add('active');
+    if (S && !S.mute) { beep(880, 0); beep(1175, 90); }
+    wakeTimer = setTimeout(() => {
+      if (listening) {
+        setVoiceAwake(false);
+        $('voiceTranscript').textContent = 'Standby — say "MU" to activate...';
+      }
+    }, 15000);
+  } else {
+    btn.textContent = '👂 Say "MU"';
+    btn.classList.remove('active');
+  }
+}
+
+function startVoiceEngine() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  if (rec) {
+    try { rec.onend = null; rec.onerror = null; rec.onresult = null; rec.stop(); } catch(e) {}
+  }
+
+  rec = new SR();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+  try { rec.lang = 'en-IN'; } catch(e) { rec.lang = 'en-US'; }
+
+  rec.onstart = () => {
+    listening = true;
+    $('voiceBar').hidden = false;
+    setVoiceAwake(voiceAwake);
+    if (!voiceAwake) {
+      $('voiceTranscript').textContent = 'Standby — say "MU" to activate...';
+    }
+  };
+
+  rec.onresult = (e) => {
+    const res = e.results[e.results.length - 1];
+    const alts = [];
+    for (let i = 0; i < res.length; i++) alts.push(res[i].transcript.trim());
+    const raw = alts[0] || '';
+
+    let wakeMatch = null;
+    for (const alt of alts) {
+      const m = alt.match(WAKE_WORD_RX);
+      if (m) { wakeMatch = m; break; }
+    }
+
+    if (!voiceAwake && !wakeMatch) {
+      $('voiceTranscript').textContent = `Standby (say "MU"): "${raw}"`;
+      return;
+    }
+
+    const commandPart = wakeMatch ? (wakeMatch[1] || '').trim() : raw;
+
+    if (!res.isFinal) {
+      if (wakeMatch && !voiceAwake) {
+        $('voiceTranscript').textContent = commandPart ? `MU → "${commandPart}"...` : 'MU detected — speak command...';
+      } else {
+        const preview = S && commandPart ? rankPropertiesVoice(normPhrase(commandPart))[0] : null;
+        $('voiceTranscript').textContent = `Active: "${commandPart}"` + (preview ? ` → ${D(preview.id).n}` : '');
+      }
+      return;
+    }
+
+    if (wakeMatch) {
+      setVoiceAwake(true);
+      if (!commandPart) {
+        $('voiceTranscript').textContent = '🎙️ MU Ready! Speak your command now...';
+        toast('🎙️ MU Active — speak your command');
+        return;
+      }
+      $('voiceTranscript').textContent = `MU → "${commandPart}"`;
+      parseVoiceSentence(commandPart);
+      setVoiceAwake(true);
+      return;
+    }
+
+    if (voiceAwake) {
+      $('voiceTranscript').textContent = `Heard: "${commandPart}"`;
+      parseVoiceSentence(commandPart);
+      setVoiceAwake(true);
+    }
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      autoRestart = false;
+      listening = false;
+      setVoiceAwake(false);
+      clearInterval(voiceWatchdog);
+      $('voiceTranscript').textContent = 'Microphone permission denied. Allow mic in browser settings.';
+      toast('Microphone permission denied');
+      return;
+    }
+    if (listening && autoRestart) {
+      setTimeout(() => { if (autoRestart) startVoiceEngine(); }, 250);
+    }
+  };
+
+  rec.onend = () => {
+    if (autoRestart) {
+      setTimeout(() => { if (autoRestart) startVoiceEngine(); }, 180);
+    } else {
+      listening = false;
+      setVoiceAwake(false);
+    }
+  };
+
+  try {
+    lastRestartAt = Date.now();
+    rec.start();
+  } catch(e) {
+    setTimeout(() => { if (autoRestart) startVoiceEngine(); }, 400);
+  }
+}
+
+function vcToggle(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $('voiceBar').hidden = false;
+    $('voiceTranscript').textContent = 'Speech recognition unavailable in this browser.';
+    return toast('Speech recognition not supported');
+  }
+
+  if (listening) {
+    autoRestart = false;
+    listening = false;
+    voiceAwake = false;
+    clearTimeout(wakeTimer);
+    clearInterval(voiceWatchdog);
+    if (rec) { try { rec.onend = null; rec.stop(); } catch(e){} }
+    $('vc').textContent = 'Voice off';
+    $('vc').classList.remove('active');
+    $('voiceBar').hidden = true;
+    return toast('Voice standby turned off');
+  }
+
+  autoRestart = true;
+  listening = true;
+  voiceAwake = false;
+  $('voiceBar').hidden = false;
+  $('vc').textContent = '👂 Say "MU"';
+  $('voiceTranscript').textContent = 'Starting always-on listener — say "MU" to activate...';
+  toast('👂 Voice Standby On — say "MU" anytime');
+
+  startVoiceEngine();
+
+  clearInterval(voiceWatchdog);
+  voiceWatchdog = setInterval(() => {
+    if (!autoRestart) return;
+    if (document.visibilityState === 'visible' && Date.now() - lastRestartAt > 45000) {
+      startVoiceEngine();
+    }
+  }, 5000);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (autoRestart && document.visibilityState === 'visible') {
+    startVoiceEngine();
+  }
+});
+
+function render(){
+  if(!S){setup();return}
+  $('nav').hidden=$('tools').hidden=false;
+  $('sn').textContent=S.mute?'Sound off':'Sound on';
+  [...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('view').innerHTML=tab==='p'?vPlayers():tab==='r'?vDeeds():vLog();
+}
+
+const worth=i=>S.p[i].cash+owned(i).reduce((s,k)=>s+D(k).pr,0);
+
+function vPlayers(){
+  return `<div class="grid">${S.p.map((p,i)=>`<button type="button" class="card${p.bk?' out':''}" style="--c:${p.c}" onclick="pinfo(${i})"><b class="nm">${p.ic?p.ic+' ':''}${esc(p.n)}</b><span class="lcd">${p.bk?'BANKRUPT':M(p.cash)}</span><span class="tag">${p.jail?'In jail. ':''}${owned(i).length} properties, worth ${M(worth(i))}</span></button>`).join('')}</div>
+  <div class="acts">
+    <button type="button" class="pri" onclick="goSheet()">Pass GO</button>
+    <button type="button" onclick="evSheet()">Event card</button>
+    <button type="button" onclick="locSheet()">Location</button>
+    <button type="button" onclick="paySheet()">Pay / Collect</button>
+    <button type="button" onclick="stand()">Standings</button>
+    <button type="button" onclick="undo()">Undo</button>
+  </div>`;
+}
+
+function vDeeds(){
+  return `<p class="tag" style="margin-bottom:12px">Tap a title deed to buy, charge rent, or raise level.</p>`+
+  ALL.map(i=>{
+    const d=D(i),o=S.o[i],l=S.l[i]||0;
+    return `<button type="button" class="row" style="--c:${GC[GR[i]]}" onclick="propSheet(${i})"><i class="sw"></i><span style="flex:1"><b>${esc(d.n)}</b><br><span class="tag">${o==null?'Unowned ('+M(d.pr)+')':esc(S.p[o].n)+', rent '+M(d.r[Math.max(0,l-1)])}</span></span><span class="tag">${o==null?M(d.pr):'●'.repeat(l)+'○'.repeat(5-l)}</span></button>`;
+  }).join('');
+}
+
+function vLog(){
+  return S.log.length?S.log.map(l=>`<div class="log">${esc(l)}</div>`).join(''):'<p class="tag">Transactions will show up here.</p>';
+}
+
+function undo(){if(!hist.length)return toast('Nothing to cancel');S=JSON.parse(hist.pop());save();render();toast('Cancelled last action')}
+function mute(){S.mute=!S.mute;save();render()}
+
+function playerOptions(includeBank) {
+  const opts = S.p.map((p, i) => p.bk ? null : { val: i, label: (p.ic ? p.ic + ' ' : '') + p.n }).filter(Boolean);
+  if (includeBank) opts.unshift({ val: -1, label: 'Bank' });
+  return opts;
+}
+
+function stand(){
+  const x=S.p.map((p,i)=>({p,w:worth(i),t:Math.max(0,...owned(i).map(k=>D(k).pr))})).filter(x=>!x.p.bk).sort((a,b)=>b.w-a.w||b.t-a.t);
+  sheet('Standings',`<p class="tag">Total assets (Cash + Purchased Properties). Game ends on first bankruptcy.</p>`+x.map((x,k)=>`<div class="log"><b>${k+1}. ${esc(x.p.n)}</b> ${M(x.w)}${k?'':' (Leading)'}</div>`).join(''),[]);
+}
+
+function goSheet(){
+  const activePlayers = playerOptions(false);
+  if (!activePlayers.length) return toast('No active players');
+  const pickerHTML = createPicker('go_player', activePlayers, activePlayers[0].val);
+  sheet('Pass GO', `<label>Who passed GO?</label>${pickerHTML}`, [
+    ['Collect M200', () => pay(-1, getPicker('go_player'), 200, 'passed GO'), 'go']
+  ]);
+}
+
+function paySheet(){
+  const fromOpts = playerOptions(true);
+  const toOpts = playerOptions(true);
+  const syncPayPickers = (changedSide) => {
+    const f = getPicker('pay_from'), t = getPicker('pay_to');
+    if (f === t) {
+      const alt = fromOpts.find(o => o.val !== f);
+      if (alt) {
+        setPickerValue(changedSide === 'from' ? 'pay_to' : 'pay_from', alt.val);
+      }
+    }
+  };
+  window._syncPayFrom = () => syncPayPickers('from');
+  window._syncPayTo = () => syncPayPickers('to');
+
+  const pickerFrom = createPicker('pay_from', fromOpts, fromOpts[0].val, '_syncPayFrom');
+  const pickerTo = createPicker('pay_to', toOpts, toOpts[1] ? toOpts[1].val : toOpts[0].val, '_syncPayTo');
+
+  sheet('Pay or Collect', `
+    <label>From Account</label>${pickerFrom}
+    <label>To Account</label>${pickerTo}
+    <label>Amount (M)</label>
+    <div class="chips" style="margin-bottom:10px">
+      <button type="button" onclick="$('n').value=50">50</button>
+      <button type="button" onclick="$('n').value=100">100</button>
+      <button type="button" onclick="$('n').value=150">150</button>
+      <button type="button" onclick="$('n').value=200">200</button>
+    </div>
+    <input id="n" type="number" inputmode="numeric" min="1" placeholder="Enter amount">
+  `, [
+    ['Transfer', () => {
+      const f = getPicker('pay_from'), t = getPicker('pay_to'), amt = Math.round(+$('n').value);
+      if (f === t) return toast('Select two different accounts');
+      if (!amt || amt <= 0) return toast('Enter a valid amount');
+      pay(f, t, amt);
+    }, 'go']
+  ]);
+}
+
+function locSheet(){
+  const players = playerOptions(false);
+  const properties = ALL.map(i => ({ val: i, label: D(i).n }));
+  const pickerP = createPicker('loc_player', players, players[0].val);
+  const pickerProp = createPicker('loc_prop', properties, properties[0].val);
+
+  sheet('Location', `
+    <p class="tag">Pay M100 and move to any property. Unit buys, upgrades, or charges rent.</p>
+    <label>Player</label>${pickerP}
+    <label>Move to Property</label>${pickerProp}
+  `, [
+    ['Pay M100 & Move', () => {
+      const p = getPicker('loc_player'), prop = getPicker('loc_prop');
+      if (S.p[p].jail) return toast('Jailed players cannot use Location');
+      pay(p, -1, 100, 'Location fee', null, () => land(prop, p));
+    }, 'go']
+  ]);
+}
+
+function pinfoPick(){
+  const players = playerOptions(false);
+  const pickerP = createPicker('jail_player', players, players[0].val);
+  sheet('Send to Jail', `<label>Player</label>${pickerP}`, [
+    ['Send to Jail', () => {
+      const p = getPicker('jail_player');
+      snap(); S.p[p].jail = true; commit(S.p[p].n + ' went to Jail'); shut();
+    }, 'go']
+  ]);
+}
+
+function pickOwned(title, cb, exclude) {
+  const ids = ALL.filter(i => S.o[i] != null && i !== exclude);
+  if (!ids.length) return toast('No owned properties on board');
+  const opts = ids.map(i => ({ val: i, label: `${D(i).n} (${S.p[S.o[i]].n})` }));
+  const picker = createPicker('owned_prop', opts, opts[0].val);
+  sheet(title, picker, [['Confirm', () => cb(getPicker('owned_prop')), 'go']]);
+}
+
+function neighbours(id){return [id-1,id+1].filter(n=>ALL.includes(n))}
+
+const CARDS=[
+  {t:'Swap Card',d:'Swap 2 properties between owners',run:()=>pickOwned('Select first property to swap',a=>pickOwned('Swap with which property?',b=>{if(a===b)return toast('Select two different properties');snap();const oa=S.o[a],ob=S.o[b];S.o[a]=ob;S.o[b]=oa;commit(`Event: swapped ${D(a).n} and ${D(b).n}`);shut()},a))},
+  {t:'Rent Level 5',d:'Set any owned property directly to Level 5',run:()=>pickOwned('Jump property to Level 5',id=>{snap();S.l[id]=5;commit(`Event: ${D(id).n} set to Level 5`);shut()})},
+  {t:'Rent Level 1',d:'Reset any property to Level 1',run:()=>pickOwned('Reset property to Level 1',id=>{snap();S.l[id]=1;commit(`Event: ${D(id).n} reset to Level 1`);shut()})},
+  {t:'Rent Levels Rise',d:'All owned properties gain +1 rent level',run:()=>{const ids=ALL.filter(i=>S.o[i]!=null);if(!ids.length)return toast('No owned properties');snap();ids.forEach(i=>S.l[i]=Math.min(5,S.l[i]+1));commit('Event: all owned properties rose 1 level');shut()}},
+  {t:'Rent Levels Fall',d:'All owned properties lose 1 rent level',run:()=>{const ids=ALL.filter(i=>S.o[i]!=null);if(!ids.length)return toast('No owned properties');snap();ids.forEach(i=>S.l[i]=Math.max(1,S.l[i]-1));commit('Event: all owned properties fell 1 level');shut()}},
+  {t:'Property Tax',d:'Pay M50 tax per owned property',run:()=>{snap();S.p.forEach(p=>{if(p.bk)return;const k=owned(S.p.indexOf(p)).length;if(k)p.cash-=50*k});commit('Event: M50 tax collected per property owned');shut()}},
+  {t:'Free Property',d:'Claim an unowned property for free',run:()=>{const ids=ALL.filter(i=>S.o[i]==null);if(!ids.length)return toast('All properties are owned');const propOpts=ids.map(i=>({val:i,label:D(i).n}));const pOpts=playerOptions(false);const pProp=createPicker('free_prop',propOpts,propOpts[0].val);const pUser=createPicker('free_user',pOpts,pOpts[0].val);sheet('Free Property',`<label>Property</label>${pProp}<label>Award to Player</label>${pUser}`,[['Claim Property',()=>{const id=getPicker('free_prop'),p=getPicker('free_user');snap();S.o[id]=p;S.l[id]=1;setBonus(id);commit(`Event: ${S.p[p].n} claimed ${D(id).n}`);shut()},'go']])}},
+  {t:'Move & Raise',d:'Move to your property and gain +1 rent level',run:()=>pickOwned('Move to property (Gain +1 level)',id=>{snap();S.l[id]=Math.min(5,S.l[id]+1);commit(`Event: moved to ${D(id).n}, rent level up`);shut()})},
+  {t:'Rise and Fall',d:'Property rises +1 level, neighbours lose 1 level',run:()=>pickOwned('Property rises (Neighbours fall)',id=>{snap();S.l[id]=Math.min(5,S.l[id]+1);neighbours(id).forEach(n=>{if(S.o[n]!=null)S.l[n]=Math.max(1,S.l[n]-1)});commit(`Event: ${D(id).n} rose, neighbours fell`);shut()})},
+  {t:'Neighbourhood Watch',d:'Property and owned neighbours rise +1 level',run:()=>pickOwned('Property & neighbours rise',id=>{snap();const ids=[id,...neighbours(id)].filter(i=>S.o[i]!=null);ids.forEach(i=>S.l[i]=Math.min(5,S.l[i]+1));commit(`Event: ${D(id).n} & neighbours rose 1 level`);shut()})},
+  {t:'Gift for Two',d:'Two players collect M200 each',run:()=>{
+    const opts=playerOptions(false);
+    if(opts.length<2)return toast('Need at least 2 active players');
+    window._syncGift1=()=>{if(getPicker('g1')===getPicker('g2')){const alt=opts.find(o=>o.val!==getPicker('g1'));if(alt)setPickerValue('g2',alt.val);}};
+    window._syncGift2=()=>{if(getPicker('g1')===getPicker('g2')){const alt=opts.find(o=>o.val!==getPicker('g2'));if(alt)setPickerValue('g1',alt.val);}};
+    const p1=createPicker('g1',opts,opts[0].val,'_syncGift1');
+    const p2=createPicker('g2',opts,opts[1].val,'_syncGift2');
+    sheet('Gift for Two',`<label>Player 1</label>${p1}<label>Player 2</label>${p2}`,[['Collect M200 Each',()=>{const a=getPicker('g1'),b=getPicker('g2');if(a===b)return toast('Select 2 different players');snap();S.p[a].cash+=200;S.p[b].cash+=200;commit(`Event: ${S.p[a].n} & ${S.p[b].n} collected M200 each`);shut()},'go']])
+  }},
+  {t:'Free Rent',d:'Next 2 rent payments are free',run:()=>{snap();S.frz=(S.frz||0)+2;commit('Event: Next 2 rent payments are free');shut()}},
+  {t:'Bank Error',d:'Everyone collects M50 from the Bank',run:()=>{snap();S.p.forEach(p=>{if(!p.bk)p.cash+=50});commit('Event: Bank error — M50 to all players');shut()}},
+  {t:'Repairs Due',d:'Pay M40 per owned property',run:()=>{snap();S.p.forEach(p=>{if(p.bk)return;const k=owned(S.p.indexOf(p)).length;if(k)p.cash-=40*k});commit('Event: M40 repairs paid per property');shut()}},
+  {t:'Send to Jail',d:'Send a player to Jail',run:()=>pinfoPick()}
+];
+
+function evSheet(){
+  const cardOpts = CARDS.map((c, i) => ({ val: i, label: c.t }));
+  const picker = createPicker('event_card', cardOpts, 0, (val) => {
+    $('ec_desc').textContent = CARDS[val].d;
+  });
+
+  sheet('Event Card', `
+    <label>Select Card</label>${picker}
+    <p class="tag" id="ec_desc" style="font-size:16px;margin:10px 0;font-weight:600">${CARDS[0].d}</p>
+  `, [
+    ['Play Card', () => CARDS[getPicker('event_card')].run(), 'go'],
+    ['Draw Random', () => CARDS[Math.floor(Math.random() * CARDS.length)].run()]
+  ]);
+}
+
+function propSheet(id, defaultPlayer){
+  const d = D(id), o = S.o[id], lv = S.l[id] || 0;
+  const players = playerOptions(false);
+  const fp = (defaultPlayer !== undefined && defaultPlayer !== null) ? defaultPlayer : (players.length ? players[0].val : 0);
+  
+  const labelFn = (p) => o == null ? 'Buy (' + M(d.pr) + ')' : o === p ? 'Raise Level' : 'Pay Rent (' + M(d.r[Math.max(0, lv-1)]) + ')';
+  const pPicker = createPicker('prop_player', players, fp, (p) => {
+    const btn = $('sf').children[0];
+    if (btn) btn.textContent = labelFn(p);
+  });
+
+  sheet(d.n, `
+    <p class="tag">${o == null ? 'Unowned. Price ' + M(d.pr) : esc(S.p[o].n) + ' owns at Level ' + lv}</p>
+    <div class="rt">${d.r.map((r, k) => `<div class="${k+1 === lv ? 'cur' : ''}">L${k+1}<b>${M(r)}</b></div>`).join('')}</div>
+    <label>Card Tapped By</label>${pPicker}
+  `, [
+    [labelFn(fp), () => land(id, getPicker('prop_player')), 'go'],
+    ...(o == null ? [['Auction', () => aucSheet(id)]] : []),
+    ['Edit Card', () => editSheet(id)]
+  ]);
+}
+
+function bid(x){bidv=Math.max(0,bidv+x);$('bd').textContent=M(bidv)}
+
+function aucSheet(id){
+  const d = D(id); bidv = 0;
+  const players = playerOptions(false);
+  const pPicker = createPicker('auc_player', players, players[0].val);
+
+  sheet('Auction: ' + d.n, `
+    <p class="tag">Bids increase by M20. Jailed players cannot bid.</p>
+    <div class="lcd" id="bd">M0</div>
+    <div class="foot"><button type="button" onclick="bid(20)">Bid +M20</button><button type="button" onclick="bid(-20)">Undo Bid</button></div>
+    <label>Winning Bidder</label>${pPicker}
+  `, [
+    ['Winner Buys', () => {
+      const a = getPicker('auc_player');
+      if (S.p[a].jail) return toast('Jailed players cannot bid');
+      pay(a, -1, bidv, 'won auction for ' + d.n, () => {
+        S.o[id] = a; S.l[id] = 1; setBonus(id);
+      });
+    }, 'go']
+  ]);
+}
+
+function editSheet(id){
+  const d = D(id);
+  sheet('Edit Title Deed', `
+    <p class="tag">Match deed price & 5 rent levels (L1–L5) in M to your physical card.</p>
+    <label>Name</label><input id="en" value="${esc(d.n)}">
+    <label>Price</label><input id="ep" type="number" value="${d.pr}">
+    <label>Rent Levels (L1 to L5)</label>
+    <div class="rt">${d.r.map((r, k) => `<input id="e${k}" type="number" value="${r}">`).join('')}</div>
+  `, [
+    ['Save Deed', () => {
+      S.d[id] = {
+        n: $('en').value.trim() || d.n,
+        pr: Math.round(+$('ep').value) || d.pr,
+        r: [0, 1, 2, 3, 4].map(k => Math.round(+$('e' + k).value) || 0)
+      };
+      save(); render(); propSheet(id);
+    }, 'go']
+  ]);
+}
+
+function pinfo(i){
+  const p = S.p[i];
+  const takenTokens = new Set(S.p.map((pl, idx) => idx !== i ? (pl.tk ?? idx) : -1));
+  const availTokens = TOKENS.map((t, ti) => !takenTokens.has(ti) ? { val: ti, label: `${t.icon} ${t.n}` } : null).filter(Boolean);
+  const tokenPicker = createPicker('change_tok', availTokens, p.tk ?? i);
+  sheet((p.ic ? p.ic + ' ' : '') + p.n, `
+    <label>Vehicle Token (Say "MU, ${esc(p.n)}" anytime to open)</label>${tokenPicker}
+    <p class="tag" style="margin-top:10px">${owned(i).length ? 'Properties: ' + esc(owned(i).map(k => D(k).n).join(', ')) : 'No properties owned.'}</p>
+  `, [
+    ['Save Token', () => {
+      const ti = getPicker('change_tok');
+      if (S.p.some((pl, idx) => idx !== i && (pl.tk ?? idx) === ti)) return toast('Token already taken by another player');
+      p.tk = ti; p.n = TOKENS[ti].n; p.ic = TOKENS[ti].icon;
+      save(); render(); shut();
+    }, 'go'],
+    p.jail ? ['Out of Jail (Rolled Double)', () => { snap(); p.jail = false; commit(p.n + ' left Jail'); shut(); }]
+           : ['Send to Jail', () => { snap(); p.jail = true; commit(p.n + ' went to Jail'); shut(); }],
+    ...(p.jail ? [['Pay M100 to Leave Jail', () => pay(i, -1, 100, 'left jail', () => { p.jail = false; })]] : []),
+    p.bk ? ['Bankrupt Player', shut] : ['Declare Bankrupt', function(){
+      if (!this._a) { this._a = 1; this.textContent = 'Tap again to confirm'; return; }
+      bankrupt(i, -1);
+    }, 'bad']
+  ]);
+}
+
+function keep(){
+  for (let i = 0; i < nn; i++) {
+    const val = getPicker('tok_' + i);
+    if (val !== undefined) selTokens[i] = val;
+  }
+  if ($('sc')) sc0 = +$('sc').value || 1500;
+}
+
+function setup(){
+  $('nav').hidden = $('tools').hidden = $('voiceBar').hidden = true;
+  const used = new Set();
+  for (let i = 0; i < nn; i++) {
+    let tok = selTokens[i] !== undefined ? selTokens[i] : i;
+    if (used.has(tok)) {
+      tok = TOKENS.findIndex((_, idx) => !used.has(idx));
+    }
+    selTokens[i] = tok;
+    used.add(tok);
+  }
+  window._syncSetupToken = (slotIdx) => {
+    const chosen = getPicker('tok_' + slotIdx);
+    const prev = selTokens[slotIdx];
+    for (let j = 0; j < nn; j++) {
+      if (j !== slotIdx && selTokens[j] === chosen) {
+        selTokens[j] = prev;
+        setPickerValue('tok_' + j, prev);
+      }
+    }
+    selTokens[slotIdx] = chosen;
+  };
+  $('view').innerHTML = `
+    <h2>New Game</h2>
+    <label>Number of Players</label>
+    <div class="chips">${[2, 3, 4, 5, 6].map(k => `<button type="button" class="${k === nn ? 'sel' : ''}" onclick="keep();nn=${k};setup()">${k}</button>`).join('')}</div>
+    ${Array.from({ length: nn }, (_, i) => {
+      window['_syncTok_' + i] = () => window._syncSetupToken(i);
+      return `<label>Player ${i + 1} Token</label>` + createPicker('tok_' + i, TOKENS.map((t, ti) => ({ val: ti, label: `${t.icon} ${t.n}` })), selTokens[i], '_syncTok_' + i);
+    }).join('')}
+    <label>Board Edition</label>
+    <div class="chips">
+      <button type="button" class="${uk ? 'sel' : ''}" onclick="keep();uk=true;setup()">UK / London</button>
+      <button type="button" class="${uk ? '' : 'sel'}" onclick="keep();uk=false;setup()">US Classic</button>
+    </div>
+    <label>Starting Money</label>
+    <input id="sc" type="number" inputmode="numeric" value="${sc0}">
+    <div class="foot"><button type="button" class="go" onclick="start()">Start Game</button></div>
+  `;
+}
+
+function start(){
+  keep();
+  if (new Set(selTokens.slice(0, nn)).size < nn) {
+    return toast('Each player must have a unique vehicle token');
+  }
+  S = {
+    p: Array.from({ length: nn }, (_, i) => {
+      const t = TOKENS[selTokens[i] ?? i];
+      return { n: t.n, ic: t.icon, tk: selTokens[i] ?? i, c: TC[i], cash: sc0, bk: false, jail: false };
+    }),
+    o: {}, l: {}, sb: {}, d: {}, frz: 0, uk, log: ['Game started with ' + M(sc0) + ' each'], mute: false
+  };
+  hist.length = 0; tab = 'p'; save(); render();
+}
+
+function newSheet(){
+  sheet('Start New Game?', '<p>This will reset all balances, properties, and transaction history.</p>', [
+    ['Reset Game', () => { S = null; shut(); render(); }, 'bad']
+  ]);
+}
+
+render();
+</script>
+</body>
+</html>
